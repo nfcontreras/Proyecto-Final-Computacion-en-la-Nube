@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Perfil del Paciente</title>
+    <link rel="stylesheet" href="css/navbar.css" />
+    
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        padding-top: 10px;
+        min-height: 100vh;
+        margin: 0;
+      }
+      .container {
+         background-color: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 500px;
+        margin: 50px auto;
+      }
+
+      h2 {
+        text-align: center;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+      .btn {
+        margin-top: 20px;
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .update-btn {
+        background: #2b7de9;
+      }
+      .back-btn {
+        background: #aaa;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <h2>Mi perfil</h2>
+      <div class="nav-links">
+        <a href="menu_paciente.html" class="dashboard-btn">🏠 Dashboard</a>
+        <a href="perfil_paciente.html" class="active">👤 Perfil</a>
+        <a href="agendar_cita.html">📅 Agendar cita</a>
+        <a href="consultar_citas.html" >📋 Consultar citas</a>
+        <a href="principal.html" onclick="cerrarSesion()">🚪 Cerrar Sesión</a>
+      </div>
+    </div>
+
+    <div class="container">
+      <h2>Perfil del Paciente</h2>
+      <form id="perfilPacienteForm">
+        <label for="cedula">Cédula</label>
+        <input type="text" id="cedula" name="cedula" required />
+
+        <label for="nombre">Nombre Completo</label>
+        <input type="text" id="nombre" name="nombre" required />
+
+        <label for="direccion">Dirección</label>
+        <input type="text" id="direccion" name="direccion" />
+
+        <label for="ciudad">Ciudad</label>
+        <input type="text" id="ciudad" name="ciudad" />
+
+        <label for="celular">Celular</label>
+        <input type="text" id="celular" name="celular" />
+
+        <label for="rh">RH o Grupo Sanguíneo</label>
+        <select id="rh" name="rh">
+          <option value="">Seleccione...</option>
+          <option>O+</option>
+          <option>O-</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+        </select>
+
+        <label for="correo">Correo Electrónico</label>
+        <input type="email" id="correo" name="correo" required />
+
+        <label for="correo">Contraseña</label>
+        <input type="password" id="contrasena" name="contrasena" required />
+
+        <button type="submit" class="btn update-btn" id="submitBtn">
+          Guardar Perfi
+        </button>
+        <div id="loading" style="display: none">Procesando...</div>
+        <div id="errorMsg" style="display: none; color: red"></div>
+        <div id="successMsg" style="display: none; color: green"></div>
+      </form>
+      <button
+        class="btn back-btn"
+        onclick="window.location.href='menu_paciente.html'"
+      >
+        Volver
+      </button>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("perfilPacienteForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const loadingDiv = document.getElementById("loading");
+        const errorMsg = document.getElementById("errorMsg");
+        const successMsg = document.getElementById("successMsg");
+
+        const pacienteData = localStorage.getItem("paciente");
+        const parsedData = JSON.parse(pacienteData);
+        pacienteId = parsedData.id;
+
+        if (pacienteId) {
+          loadPerfilPaciente(pacienteId);
+        }
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const formData = new FormData(form);
+          const perfilData = {
+            cedula: formData.get("cedula"),
+            nombre: formData.get("nombre"),
+            direccion: formData.get("direccion"),
+            ciudad: formData.get("ciudad"),
+            celular: formData.get("celular"),
+            rh: formData.get("rh"),
+            correo: formData.get("correo"),
+            contrasena: formData.get("contrasena") || ""         
+           };
+
+          // Mostrar loading
+          showLoading(true);
+          hideMessages();
+
+          try {
+            let response;
+            let method = "POST";
+            let url = "/api/perfil-paciente";
+
+            if (pacienteId) {
+              method = "PUT";
+              url = `/api/perfil-paciente/${pacienteId}`;
+            }
+
+            response = await fetch(url, {
+              method: method,
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(perfilData),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+              showSuccessMessage(result.message);
+              if (!pacienteId) {
+                form.reset(); // Solo resetear si es nuevo registro
+              }
+            } else {
+              showErrorMessage(result.message);
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            showErrorMessage("Error de conexión. Intente nuevamente.");
+          } finally {
+            showLoading(false);
+          }
+        });
+
+        async function loadPerfilPaciente(id) {
+          try {
+            showLoading(true);
+            const response = await fetch(`/api/perfil-paciente/${id}`);
+            const result = await response.json();
+
+            if (result.success) {
+              const perfil = result.data;
+
+              // Llenar el formulario con los datos existentes
+              document.getElementById("cedula").value = perfil.cedula || "";
+              document.getElementById("nombre").value = perfil.nombre_paciente || "";
+              document.getElementById("direccion").value = perfil.direccion || "";
+              document.getElementById("ciudad").value = perfil.ciudad || "";
+              document.getElementById("celular").value = perfil.celular || "";
+              document.getElementById("rh").value = perfil.rh || "";
+              document.getElementById("correo").value = perfil.correo_paciente || "";
+              document.getElementById("contrasena").value = perfil.contraseña_paciente || "";
+
+              // Cambiar texto del botón
+              submitBtn.textContent = "Actualizar Perfil";
+            } else {
+              showErrorMessage("No se pudo cargar el perfil del paciente");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            showErrorMessage("Error al cargar el perfil del paciente");
+          } finally {
+            showLoading(false);
+          }
+        }
+
+        function showLoading(show) {
+          if (loadingDiv) {
+            loadingDiv.style.display = show ? "block" : "none";
+          }
+          submitBtn.disabled = show;
+        }
+
+        function showErrorMessage(message) {
+          if (errorMsg) {
+            errorMsg.textContent = message;
+            errorMsg.style.display = "block";
+          }
+        }
+
+        function showSuccessMessage(message) {
+          if (successMsg) {
+            successMsg.textContent = message;
+            successMsg.style.display = "block";
+          }
+        }
+
+        function hideMessages() {
+          if (errorMsg) errorMsg.style.display = "none";
+          if (successMsg) successMsg.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>

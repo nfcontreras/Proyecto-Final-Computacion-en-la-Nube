@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Perfiles</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f4f4f4;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      margin-top: 50px;
+    }
+    .profile {
+      background-color: white;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      width: 200px;
+      margin: 0 20px;
+      padding: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .profile h2 {
+      color: #333;
+    }
+    .profile img {
+      width: 100px;
+      height: 100px;
+      margin-bottom: 15px;
+      border-radius: 50%;
+    }
+    .button {
+      margin-top: 10px;
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #2b7de9;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .button:hover {
+      background-color: #1a5cbf;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Seleccione su perfil</h1>
+
+  <div class="container">
+    <div class="profile">
+      <img src="https://i.pinimg.com/236x/79/59/3f/79593f35891c39c3cc825c252f75e63f.jpg" alt="Perfil Médico">
+      <h2>Médico</h2>
+      <a href="medico.html" class="button">Entrar</a>
+    </div>
+    <div class="profile">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4P05eZpR3yavO1y_NNLJQ7QCZCACA52DFXWeXagNcKv3byd8BHTYl0-4eYG35E9SDwxI&usqp=CAU" alt="Perfil Paciente">
+      <h2>Paciente</h2>
+      <a href="paciente.html" class="button">Entrar</a>
+    </div>
+  </div>
+
+</body>
+</html>

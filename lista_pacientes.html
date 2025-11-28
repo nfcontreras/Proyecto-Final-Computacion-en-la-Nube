@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lista de Pacientes</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+      }
+
+      .navbar {
+        background-color: #2b7de9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        color: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .navbar h2 {
+        margin: 0;
+        font-size: 24px;
+      }
+
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        margin-left: 15px;
+        padding: 8px 15px;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+      }
+
+      .nav-links a:hover {
+        background-color: #1a5cbf;
+      }
+
+      .nav-links a.active {
+        background-color: rgba(255,255,255,0.2);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        min-height: 400px;
+      }
+
+      .search-container {
+        margin-bottom: 30px;
+        text-align: center;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+      }
+
+      .search-container input {
+        padding: 12px 20px;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+        font-size: 16px;
+        width: 300px;
+        max-width: 100%;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+
+      .search-container input:focus {
+        border-color: #2b7de9;
+        box-shadow: 0 0 0 3px rgba(43, 125, 233, 0.1);
+      }
+
+      .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .stat-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 28px;
+      }
+
+      .stat-card p {
+        margin: 0;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .pacientes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .paciente-card {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .paciente-card:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+      }
+
+      .paciente-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #2b7de9, #28a745);
+      }
+
+      .paciente-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      .paciente-avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        margin-right: 15px;
+      }
+
+      .paciente-name {
+        flex: 1;
+      }
+
+      .paciente-name h3 {
+        margin: 0 0 5px 0;
+        color: #333;
+        font-size: 18px;
+      }
+
+      .paciente-id {
+        background-color: #e9ecef;
+        color: #6c757d;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .paciente-info {
+        margin-bottom: 15px;
+      }
+
+      .info-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        padding: 5px 0;
+      }
+
+      .info-row strong {
+        color: #333;
+        margin-right: 10px;
+        min-width: 80px;
+        font-size: 14px;
+      }
+
+      .info-row span {
+        color: #666;
+        font-size: 14px;
+        flex: 1;
+      }
+
+      .info-icon {
+        margin-right: 5px;
+        width: 16px;
+      }
+
+      .paciente-stats {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 15px;
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+
+      .stats-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #6c757d;
+        font-weight: bold;
+      }
+
+      .stat-value {
+        font-size: 14px;
+        color: #2b7de9;
+        font-weight: bold;
+      }
+
+      .paciente-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: bold;
+        text-decoration: none;
+        text-align: center;
+        transition: background-color 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .btn-primary {
+        background-color: #2b7de9;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #1a5cbf;
+      }
+
+      .btn-success {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background-color: #218838;
+      }
+
+      .btn-info {
+        background-color: #17a2b8;
+        color: white;
+      }
+
+      .btn-info:hover {
+        background-color: #138496;
+      }
+
+      .no-pacientes {
+        text-align: center;
+        color: #888;
+        font-style: italic;
+        margin-top: 40px;
+        padding: 40px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+      }
+
+      .loading {
+        text-align: center;
+        color: #2b7de9;
+        font-weight: bold;
+        margin-top: 40px;
+        padding: 40px;
+      }
+
+      .error {
+        text-align: center;
+        color: #dc3545;
+        font-weight: bold;
+        margin-top: 40px;
+        padding: 20px;
+        background-color: #f8d7da;
+        border-radius: 8px;
+        border: 1px solid #f5c6cb;
+      }
+
+      @media (max-width: 768px) {
+        .pacientes-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stats-container {
+          grid-template-columns: 1fr;
+        }
+
+        .container {
+          margin: 20px;
+          padding: 20px;
+        }
+
+        .search-container input {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <h2>Lista de Pacientes</h2>
+      <div class="nav-links">
+        <a href="menu_medico.html" class="dashboard-btn">🏠 Dashboard</a>
+        <a href="perfil_medico.html">👤 Perfil</a>
+        <a href="citas_asignadas.html">📅 Citas Asignadas</a>
+        <a href="lista_pacientes.html" class="active">👥 Pacientes</a>
+        <a href="principal.html" onclick="cerrarSesion()">🚪 Cerrar Sesión</a>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="search-container">
+        <input
+          type="text"
+          id="buscarPaciente"
+          placeholder="🔍 Buscar paciente por nombre, cédula o correo..."
+        />
+      </div>
+
+      <div class="stats-container" id="statsContainer">
+        <!-- Estadísticas se cargarán aquí -->
+      </div>
+
+      <div id="contenedorPacientes">
+        <div class="loading">Cargando pacientes...</div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const buscarInput = document.getElementById('buscarPaciente');
+        const contenedorPacientes = document.getElementById('contenedorPacientes');
+        const statsContainer = document.getElementById('statsContainer');
+        
+        let todosPacientes = [];
+        let citasPorPaciente = {};
+
+        // Obtener ID del médico del localStorage
+        let medicoId = null;
+        const medicoData = localStorage.getItem("medico_id");
+        if (medicoData) {
+          try {
+            const parsedData = JSON.parse(medicoData);
+            medicoId = parsedData.id;
+          } catch (error) {
+            console.error("Error al obtener ID del médico:", error);
+          }
+        }
+
+        if (!medicoId) {
+          mostrarError("Error: No se pudo identificar el médico");
+          return;
+        }
+
+        // Cargar datos iniciales
+        Promise.all([cargarPacientes(), cargarCitasMedico()]).then(() => {
+          mostrarEstadisticas();
+          mostrarPacientes();
+        });
+
+        // Event listener para búsqueda
+        buscarInput.addEventListener('input', function() {
+          const termino = this.value.toLowerCase();
+          mostrarPacientes(termino);
+        });
+
+        async function cargarPacientes() {
+          try {
+            const response = await fetch(`/api/pacientes-medico/${medicoId}`);
+            const result = await response.json();
+            
+            if (result.success) {
+              todosPacientes = result.data;
+            } else {
+              console.error("Error al cargar pacientes:", result.message);
+              mostrarError("Error al cargar los pacientes");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            mostrarError("Error de conexión al cargar los pacientes");
+          }
+        }
+
+        async function cargarCitasMedico() {
+          try {
+            const response = await fetch(`/api/citas-medico/${medicoId}`);
+            const result = await response.json();
+            
+            if (result.success) {
+              // Agrupar citas por paciente
+              result.data.forEach(cita => {
+                if (!citasPorPaciente[cita.id_paciente]) {
+                  citasPorPaciente[cita.id_paciente] = {
+                    total: 0,
+                    pendientes: 0,
+                    completadas: 0,
+                    canceladas: 0
+                  };
+                }
+                
+                citasPorPaciente[cita.id_paciente].total++;
+                
+                const estado = cita.estado || 'pendiente';
+                if (estado === 'pendiente') {
+                  citasPorPaciente[cita.id_paciente].pendientes++;
+                } else if (estado === 'completada') {
+                  citasPorPaciente[cita.id_paciente].completadas++;
+                } else if (estado === 'cancelada') {
+                  citasPorPaciente[cita.id_paciente].canceladas++;
+                }
+              });
+            }
+          } catch (error) {
+            console.error("Error al cargar citas:", error);
+          }
+        }
+
+        function mostrarEstadisticas() {
+          const totalPacientes = todosPacientes.length;
+          const pacientesConCitas = Object.keys(citasPorPaciente).length;
+          const totalCitas = Object.values(citasPorPaciente).reduce((sum, p) => sum + p.total, 0);
+          const citasPromedio = totalPacientes > 0 ? (totalCitas / totalPacientes).toFixed(1) : 0;
+
+          statsContainer.innerHTML = `
+            <div class="stat-card">
+              <h3>${totalPacientes}</h3>
+              <p>Total de Pacientes</p>
+            </div>
+            <div class="stat-card">
+              <h3>${pacientesConCitas}</h3>
+              <p>Con Citas Asignadas</p>
+            </div>
+            <div class="stat-card">
+              <h3>${totalCitas}</h3>
+              <p>Total de Citas</p>
+            </div>
+            <div class="stat-card">
+              <h3>${citasPromedio}</h3>
+              <p>Citas por Paciente</p>
+            </div>
+          `;
+        }
+
+        function mostrarPacientes(termino = '') {
+          let pacientesFiltrados = [...todosPacientes];
+
+          // Filtrar por término de búsqueda
+          if (termino) {
+            pacientesFiltrados = pacientesFiltrados.filter(paciente => {
+              const nombre = (paciente.nombre_paciente || '').toLowerCase();
+              const cedula = (paciente.cedula || '').toLowerCase();
+              const correo = (paciente.correo_paciente || '').toLowerCase();
+              
+              return nombre.includes(termino) || 
+                     cedula.includes(termino) || 
+                     correo.includes(termino);
+            });
+          }
+
+          contenedorPacientes.innerHTML = '';
+
+          if (pacientesFiltrados.length === 0) {
+            contenedorPacientes.innerHTML = `
+              <div class="no-pacientes">
+                <h3>No se encontraron pacientes</h3>
+                <p>${termino ? 'No hay pacientes que coincidan con la búsqueda.' : 'No tienes pacientes asignados en este momento.'}</p>
+              </div>
+            `;
+            return;
+          }
+
+          // Crear grid de pacientes
+          const pacientesGrid = document.createElement('div');
+          pacientesGrid.className = 'pacientes-grid';
+
+          pacientesFiltrados.forEach((paciente) => {
+            const pacienteCard = crearTarjetaPaciente(paciente);
+            pacientesGrid.appendChild(pacienteCard);
+          });
+
+          contenedorPacientes.appendChild(pacientesGrid);
+        }
+
+        function crearTarjetaPaciente(paciente) {
+          const div = document.createElement('div');
+          div.className = 'paciente-card';
+
+          const estadisticas = citasPorPaciente[paciente.id_paciente] || {
+            total: 0,
+            pendientes: 0,
+            completadas: 0,
+            canceladas: 0
+          };
+
+          // Obtener iniciales para el avatar
+          const nombre = paciente.nombre_paciente || 'Paciente';
+          const iniciales = nombre.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase();
+
+          div.innerHTML = `
+            <div class="paciente-header">
+              <div class="paciente-avatar">${iniciales}</div>
+              <div class="paciente-name">
+                <h3>${paciente.nombre_paciente || 'Sin nombre'}</h3>
+                <span class="paciente-id">ID: ${paciente.id_paciente}</span>
+              </div>
+            </div>
+
+            <div class="paciente-info">
+              <div class="info-row">
+                <span class="info-icon">🆔</span>
+                <strong>Cédula:</strong>
+                <span>${paciente.cedula || 'No registrada'}</span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-icon">📧</span>
+                <strong>Correo:</strong>
+                <span>${paciente.correo_paciente || 'No registrado'}</span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-icon">📱</span>
+                <strong>Celular:</strong>
+                <span>${paciente.celular || 'No registrado'}</span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-icon">📍</span>
+                <strong>Ciudad:</strong>
+                <span>${paciente.ciudad || 'No registrada'}</span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-icon">🩸</span>
+                <strong>RH:</strong>
+                <span>${paciente.rh || 'No registrado'}</span>
+              </div>
+            </div>
+
+            <div class="paciente-stats">
+              <div class="stats-row">
+                <span class="stat-label">Total de Citas:</span>
+                <span class="stat-value">${estadisticas.total}</span>
+              </div>
+              <div class="stats-row">
+                <span class="stat-label">Pendientes:</span>
+                <span class="stat-value" style="color: #f39c12;">${estadisticas.pendientes}</span>
+              </div>
+              <div class="stats-row">
+                <span class="stat-label">Completadas:</span>
+                <span class="stat-value" style="color: #27ae60;">${estadisticas.completadas}</span>
+              </div>
+              <div class="stats-row">
+                <span class="stat-label">Canceladas:</span>
+                <span class="stat-value" style="color: #e74c3c;">${estadisticas.canceladas}</span>
+              </div>
+            </div>
+
+            <div class="paciente-actions">
+              <button class="btn btn-primary" onclick="verHistorialCitas(${paciente.id_paciente})">
+                📅 Ver Citas
+              </button>
+              <button class="btn btn-success" onclick="agendarNuevaCita(${paciente.id_paciente})">
+                ➕ Nueva Cita
+              </button>
+              <button class="btn btn-info" onclick="verPerfilPaciente(${paciente.id_paciente})">
+                👤 Ver Perfil
+              </button>
+            </div>
+          `;
+
+          return div;
+        }
+
+        function mostrarError(mensaje) {
+          contenedorPacientes.innerHTML = `
+            <div class="error">
+              <h3>Error</h3>
+              <p>${mensaje}</p>
+            </div>
+          `;
+        }
+
+        // Funciones globales para las acciones
+        window.verHistorialCitas = function(pacienteId) {
+          // Redireccionar a una página de historial de citas o mostrar modal
+          alert(`Ver historial de citas del paciente ${pacienteId}`);
+          // window.location.href = `historial_citas.html?paciente=${pacienteId}`;
+        };
+
+        window.agendarNuevaCita = function(pacienteId) {
+          // Redireccionar a agendar cita con el paciente preseleccionado
+          alert(`Agendar nueva cita para el paciente ${pacienteId}`);
+          // window.location.href = `agendar_cita_medico.html?paciente=${pacienteId}`;
+        };
+
+        window.verPerfilPaciente = function(pacienteId) {
+          // Redireccionar a ver perfil del paciente
+          alert(`Ver perfil detallado del paciente ${pacienteId}`);
+          // window.location.href = `perfil_paciente_detalle.html?id=${pacienteId}`;
+        };
+
+        function cerrarSesion() {
+          localStorage.removeItem('medico');
+          window.location.href = 'principal.html';
+        }
+
+        // Hacer la función global
+        window.cerrarSesion = cerrarSesion;
+      });
+    </script>
+  </body>
+</html>

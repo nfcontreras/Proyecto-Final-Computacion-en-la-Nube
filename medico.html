@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login Médico</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .login-container {
+        background-color: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 300px;
+        text-align: center;
+      }
+      .login-container h2 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+      .login-container input[type="text"],
+      .login-container input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+      .login-container .button {
+        width: 100%;
+        padding: 10px;
+        background-color: #2b7de9;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+      .login-container .button:hover {
+        background-color: #1a5cbf;
+      }
+      .loading {
+        display: none;
+        color: #666;
+        margin-top: 10px;
+      }
+      .error {
+        color: #d9534f;
+        margin-top: 10px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h2>Ingreso Médico</h2>
+      <form id="loginMedicoForm">
+        <input type="text" id="usuarioMedico" placeholder="Usuario" required />
+        <input
+          type="password"
+          id="claveMedico"
+          placeholder="Contraseña"
+          required
+        />
+        <button type="submit" class="button" id="loginBtn">Ingresar</button>
+        <div class="loading" id="loading">Validando credenciales...</div>
+        <div class="error" id="errorMsg"></div>
+      </form>
+    </div>
+
+    <script>
+      document
+        .getElementById("loginMedicoForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const usuario = document.getElementById("usuarioMedico").value;
+          const password = document.getElementById("claveMedico").value;
+          const loginBtn = document.getElementById("loginBtn");
+          const loading = document.getElementById("loading");
+          const errorMsg = document.getElementById("errorMsg");
+
+          // Mostrar loading
+          loginBtn.disabled = true;
+          loading.style.display = "block";
+          errorMsg.style.display = "none";
+
+          try {
+            const response = await fetch('/api/login-medico', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ usuario, password })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+
+              localStorage.setItem("medico_id", JSON.stringify({
+                id: result.data.id_medico,
+                correo: result.data.correo_medico
+              }));
+
+              // Guardar información del médico en localStorage
+              localStorage.setItem("medico", JSON.stringify({
+                id: result.data.id,
+                nombre: result.data.nombre,
+                usuario: result.data.usuario,
+                especialidad: result.data.especialidad,
+                residencia: result.data.residencia,
+                correo: result.data.correo,
+                celular: result.data.celular
+              }));
+              
+              alert("Ingreso exitoso");
+              window.location.href = "menu_medico.html";
+            } else {
+              errorMsg.textContent = result.message;
+              errorMsg.style.display = "block";
+            }
+          } catch (error) {
+            console.error("Error en la solicitud:", error);
+            errorMsg.textContent = "Error al procesar la solicitud. Inténtalo de nuevo.";
+            errorMsg.style.display = "block";
+          } finally {
+            // Ocultar loading
+            loginBtn.disabled = false;
+            loading.style.display = "none";
+          }
+        });
+
+      // Cargar lista de médicos al cargar la página (opcional, para debugging)
+      window.addEventListener('load', async () => {
+        try {
+          const response = await fetch('/api/medicos');
+          const result = await response.json();
+          
+          if (result.success) {
+            console.log('Médicos disponibles:', result.data);
+          }
+        } catch (error) {
+          console.error('Error al cargar médicos:', error);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login Paciente</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .login-container {
+        background-color: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 300px;
+        text-align: center;
+      }
+
+      .login-container h2 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      .login-container input[type="email"],
+      .login-container input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      .login-container .button {
+        width: 100%;
+        padding: 10px;
+        background-color: #2b7de9;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .login-container .button:hover {
+        background-color: #1a5cbf;
+      }
+
+      .login-container .link-button {
+        background: none;
+        border: none;
+        color: #2b7de9;
+        text-decoration: underline;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .login-container .register {
+        margin-top: 20px;
+        display: block;
+        background-color: #4caf50;
+        color: white;
+        padding: 10px;
+        text-decoration: none;
+        border-radius: 5px;
+      }
+
+      .login-container .register:hover {
+        background-color: #3e8e41;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h2>Ingreso Paciente</h2>
+      <form id="loginForm">
+        <input type="email" id="loginCorreo" placeholder="Correo" required />
+        <input
+          type="password" autocomplete="false"
+          id="loginContrasena"
+          placeholder="Contraseña"
+          required
+        />
+        <button type="submit" class="button" id="loginPaciente">Ingresar</button>
+        <div class="loading" id="loading">Validando credenciales...</div>
+        <div class="error" id="errorMsg"></div>
+      </form>
+      <button
+        class="link-button"
+        onclick="alert('Funcionalidad en desarrollo')"
+      >
+        Olvidé mi clave
+      </button>
+      <a href="registro.html" class="register">Registrarme</a>
+    </div>
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const correo = document.getElementById("loginCorreo").value;
+          const contrasena = document.getElementById("loginContrasena").value;
+          const loginPaciente = document.getElementById("loginPaciente");
+          const loading = document.getElementById("loading");
+          const errorMsg = document.getElementById("errorMsg");
+
+          loginPaciente.disabled = true;
+          loading.style.display = "block";
+          errorMsg.style.display = "none";
+
+          try {
+            const response = await fetch('/api/login-paciente', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ correo, contrasena }),
+            })
+
+            const result = await response.json();
+
+            if (response.ok) {
+              alert("Ingreso exitoso");
+              localStorage.setItem("paciente", JSON.stringify({
+                id: result.data.id_paciente,
+                correo: result.data.correo_paciente,
+              }));
+              window.location.href = "menu_paciente.html";
+            } else {
+              errorMsg.textContent = result.message;
+              errorMsg.style.display = "block";
+            }
+          } catch (error) {
+            console.error("Error en la solicitud:", error);
+            errorMsg.textContent = "Error al procesar la solicitud. Inténtalo de nuevo.";
+            errorMsg.style.display = "block";
+          } finally {
+            loginPaciente.disabled = false;
+            loading.style.display = "none";
+          }
+
+        });
+    </script>
+  </body>
+</html>

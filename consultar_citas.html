@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Consultar Citas</title>
+  <link rel="stylesheet" href="css/navbar.css" />
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        padding-top: 10px;
+        min-height: 100vh;
+        margin: 0;
+      }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .filter-container {
+      max-width: 500px;
+      margin: 0 auto 30px;
+      text-align: center;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .filter-container label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    select {
+      padding: 12px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      width: 220px;
+      font-size: 16px;
+      background-color: white;
+    }
+
+    .citas-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      min-height: 200px;
+    }
+
+    .cita {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+      background-color: #fafafa;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .cita:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .cita-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .cita-id {
+      background-color: #2b7de9;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .cita-tipo {
+      background-color: #28a745;
+      color: white;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .cita-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+    }
+
+    .info-item strong {
+      color: #333;
+      margin-right: 8px;
+      min-width: 80px;
+    }
+
+    .info-item span {
+      color: #666;
+    }
+
+    .fecha-hora {
+      background-color: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 5px;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .medico-info {
+      background-color: #e7f3ff;
+      border: 1px solid #b8daff;
+      border-radius: 5px;
+      padding: 8px 12px;
+    }
+
+    .ubicacion-info {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      padding: 8px 12px;
+    }
+
+    .btn-cancelar {
+      padding: 8px 16px;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-cancelar:hover {
+      background-color: #c0392b;
+    }
+
+    .btn-cancelar:disabled {
+      background-color: #bdc3c7;
+      cursor: not-allowed;
+    }
+
+    .no-citas {
+      text-align: center;
+      color: #888;
+      font-style: italic;
+      margin-top: 40px;
+      padding: 40px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      border: 2px dashed #dee2e6;
+    }
+
+    .loading {
+      text-align: center;
+      color: #2b7de9;
+      font-weight: bold;
+      margin-top: 40px;
+      padding: 40px;
+    }
+
+    .error {
+      text-align: center;
+      color: #e74c3c;
+      font-weight: bold;
+      margin-top: 40px;
+      padding: 20px;
+      background-color: #ffebee;
+      border-radius: 8px;
+      border: 1px solid #ffcdd2;
+    }
+
+    .back-btn {
+      display: block;
+      max-width: 120px;
+      margin: 30px auto 0;
+      padding: 12px 24px;
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #545b62;
+    }
+
+    nav {
+        background-color: #2b7de9;
+        padding: 15px;
+        display: flex;
+        justify-content: center;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin: 0 20px;
+        font-weight: bold;
+        padding: 10px 15px;
+        border-radius: 5px;
+      }
+
+      nav a:hover {
+        background-color: #1a5cbf;
+      }
+
+      
+      .content {
+        padding: 40px;
+        text-align: center;
+      }
+
+    @media (max-width: 768px) {
+      .cita-info {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      
+      .cita-header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <h2 >Citas agendadas</h2>
+      <div class="nav-links">
+        <a href="menu_paciente.html" class="dashboard-btn">🏠 Dashboard</a>
+        <a href="perfil_paciente.html">👤 Perfil</a>
+        <a href="agendar_cita.html">📅 Agendar cita</a>
+        <a href="consultar_citas.html" class="active">📋 Consultar citas</a>
+        <a href="principal.html" onclick="cerrarSesion()">🚪 Cerrar Sesión</a>
+      </div>
+    </div>
+
+  <div class="form-container">
+      <h2>Mis Citas Médicas</h2>
+  
+  <div class="filter-container">
+    <label for="estado">Filtrar por estado:</label>
+    <select id="estado">
+      <option value="todas">Todas las citas</option>
+      <option value="pendiente">Pendientes</option>
+      <option value="cancelada">Canceladas</option>
+      <option value="completada">Completadas</option>
+    </select>
+  </div>
+
+  <div class="citas-container" id="citasContainer">
+    <div class="loading">Cargando citas...</div>
+  </div>
+
+  <button class="back-btn" onclick="window.location.href='menu_paciente.html'">Volver</button>
+
+  </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const estadoSelect = document.getElementById('estado');
+      const citasContainer = document.getElementById('citasContainer');
+      
+      let todasLasCitas = [];
+      let medicosData = {};
+
+      // Obtener ID del paciente del localStorage
+      let pacienteId = null;
+      const pacienteData = localStorage.getItem("paciente");
+      if (pacienteData) {
+        try {
+          const parsedData = JSON.parse(pacienteData);
+          pacienteId = parsedData.id;
+        } catch (error) {
+          console.error("Error al obtener ID del paciente:", error);
+        }
+      }
+
+      if (!pacienteId) {
+        mostrarError("Error: No se pudo identificar el paciente");
+        return;
+      }
+
+      // Cargar datos iniciales
+      Promise.all([cargarCitas(), cargarMedicos()]).then(() => {
+        mostrarCitas();
+      });
+
+      // Event listener para el filtro
+      estadoSelect.addEventListener('change', mostrarCitas);
+
+      async function cargarCitas() {
+        try {
+          const response = await fetch(`/api/citas-paciente/${pacienteId}`);
+          const result = await response.json();
+          
+          if (result.success) {
+            todasLasCitas = result.data;
+          } else {
+            console.error("Error al cargar citas:", result.message);
+            mostrarError("Error al cargar las citas");
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          mostrarError("Error de conexión al cargar las citas");
+        }
+      }
+
+      async function cargarMedicos() {
+        try {
+          const response = await fetch("/api/medicos");
+          const result = await response.json();
+          
+          if (result.success) {
+            result.data.forEach(medico => {
+              medicosData[medico.id_medico] = {
+                nombre: medico.nombre_medico || medico.correo_medico || `Médico ${medico.id_medico}`,
+                especialidad: medico.especialidad || ""
+              };
+            });
+          }
+        } catch (error) {
+          console.error("Error al cargar médicos:", error);
+        }
+      }
+
+      function mostrarCitas() {
+        const estadoSeleccionado = estadoSelect.value;
+        let citasFiltradas = [...todasLasCitas];
+
+        // Filtrar por estado si no es "todas"
+        if (estadoSeleccionado !== "todas") {
+          citasFiltradas = citasFiltradas.filter(cita => 
+            (cita.estado || 'pendiente') === estadoSeleccionado
+          );
+        }
+
+        citasContainer.innerHTML = '';
+
+        if (citasFiltradas.length === 0) {
+          citasContainer.innerHTML = `
+            <div class="no-citas">
+              <h3>No hay citas para mostrar</h3>
+              <p>No tienes citas ${estadoSeleccionado === 'todas' ? '' : estadoSeleccionado + 's'} en este momento.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Ordenar citas por fecha y hora
+        citasFiltradas.sort((a, b) => {
+          const fechaA = new Date(`${a.fecha} ${a.hora}`);
+          const fechaB = new Date(`${b.fecha} ${b.hora}`);
+          return fechaB - fechaA; // Más recientes primero
+        });
+
+        citasFiltradas.forEach((cita) => {
+          const citaDiv = crearElementoCita(cita);
+          citasContainer.appendChild(citaDiv);
+        });
+      }
+
+      function crearElementoCita(cita) {
+        const div = document.createElement('div');
+        div.className = 'cita';
+
+        const medico = medicosData[cita.id_medico] || { nombre: "Médico no encontrado", especialidad: "" };
+        const estado = cita.estado || 'pendiente';
+        
+        // Formatear fecha
+        const fecha = new Date(cita.fecha).toLocaleDateString('es-ES', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        // Formatear hora
+        const hora = cita.hora.substring(0, 5); // HH:MM
+
+        div.innerHTML = `
+          <div class="cita-header">
+            <div class="cita-id">Cita #${cita.id_cita}</div>
+            <div class="cita-tipo">${cita.tipo_cita}</div>
+          </div>
+          
+          <div class="cita-info">
+            <div class="info-item">
+              <div class="fecha-hora">
+                <strong>📅 Fecha:</strong>
+                <span>${fecha}</span>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="fecha-hora">
+                <strong>🕐 Hora:</strong>
+                <span>${hora}</span>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="medico-info">
+                <strong>👨‍⚕️ Médico:</strong>
+                <span>${medico.nombre}</span>
+                ${medico.especialidad ? `<br><small>${medico.especialidad}</small>` : ''}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="ubicacion-info">
+                <strong>📍 Ubicación:</strong>
+                <span>${cita.ubicacion}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong>Estado:</strong> 
+              <span style="color: ${getEstadoColor(estado)}; font-weight: bold;">
+                ${estado.charAt(0).toUpperCase() + estado.slice(1)}
+              </span>
+            </div>
+            ${estado === 'pendiente' ? `
+              <button class="btn-cancelar" onclick="cancelarCita(${cita.id_cita})">
+                Cancelar Cita
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        return div;
+      }
+
+      function getEstadoColor(estado) {
+        switch(estado) {
+          case 'pendiente': return '#f39c12';
+          case 'completada': return '#27ae60';
+          case 'cancelada': return '#e74c3c';
+          default: return '#7f8c8d';
+        }
+      }
+
+      function mostrarError(mensaje) {
+        citasContainer.innerHTML = `
+          <div class="error">
+            <h3>Error</h3>
+            <p>${mensaje}</p>
+          </div>
+        `;
+      }
+
+      // Función global para cancelar cita
+      window.cancelarCita = async function(idCita) {
+        if (!confirm('¿Está seguro que desea cancelar esta cita?')) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/cancelar-cita/${idCita}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ estado: 'cancelada' })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            // Actualizar el estado local
+            const citaIndex = todasLasCitas.findIndex(cita => cita.id_cita === idCita);
+            if (citaIndex !== -1) {
+              todasLasCitas[citaIndex].estado = 'cancelada';
+            }
+            
+            mostrarCitas(); // Refrescar la vista
+            alert('Cita cancelada exitosamente');
+          } else {
+            alert('Error al cancelar la cita: ' + result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          alert('Error de conexión al cancelar la cita');
+        }
+      };
+    });
+  </script>
+
+</body>
+</html>

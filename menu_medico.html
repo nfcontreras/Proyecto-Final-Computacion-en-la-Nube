@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Menú Médico</title>
+    <!-- CSS del navbar -->
+    <link rel="stylesheet" href="css/navbar.css">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #2b7de9 0%, #1a5cbf 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding-top: 10px;
+      }
+
+      .welcome-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .welcome-header {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-bottom: 40px;
+      }
+
+      .welcome-header h1 {
+        color: #333;
+        font-size: 32px;
+        margin-bottom: 10px;
+        font-weight: 300;
+      }
+
+      .welcome-header p {
+        color: #666;
+        font-size: 18px;
+        margin: 0;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+      }
+
+      .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      }
+
+      .action-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: block;
+      }
+
+      .action-card h3 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 20px;
+      }
+
+      .action-card p {
+        color: #666;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .user-info {
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: center;
+        color: white;
+      }
+
+      .user-avatar {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 15px;
+        color: #2b7de9;
+        font-weight: bold;
+      }
+
+      .user-title {
+        color: rgba(255,255,255,0.9);
+        font-size: 14px;
+        margin-top: 5px;
+      }
+
+      .stats-summary {
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 20px;
+        text-align: center;
+        color: white;
+      }
+
+      .stat-item {
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+        padding: 15px;
+      }
+
+      .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        opacity: 0.9;
+      }
+
+      /* Botón de cerrar sesión adicional */
+      .logout-section {
+        background: rgba(220, 53, 69, 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      .logout-btn {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .welcome-header {
+          padding: 30px 20px;
+        }
+
+        .welcome-header h1 {
+          font-size: 24px;
+        }
+
+        .quick-actions {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .action-card {
+          padding: 20px;
+        }
+
+        .stats-summary {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- El menú se cargará aquí -->
+    <div id="menu-container"></div>
+
+    <div class="welcome-container">
+      <!-- Información del usuario -->
+      <div class="user-info" id="userInfo">
+        <div class="user-avatar" id="userAvatar">👨‍⚕️</div>
+        <h2 id="userName">Cargando...</h2>
+        <p id="userSpecialty" class="user-title">Médico Especialista</p>
+      </div>
+
+      <!-- Estadísticas rápidas -->
+      <div class="stats-summary" id="statsContainer">
+        <div class="stat-item">
+          <div class="stat-number" id="totalCitas" name="totalCitas">-</div>
+          <div class="stat-label">Total Citas</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="citasHoy">-</div>
+          <div class="stat-label">Citas Hoy</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="totalPacientes">-</div>
+          <div class="stat-label">Pacientes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="citasPendientes">-</div>
+          <div class="stat-label">Pendientes</div>
+        </div>
+      </div>
+
+      <!-- Header de bienvenida -->
+      <div class="welcome-header">
+        <h1>🩺 Panel de Control Médico</h1>
+        <p>Gestiona tus citas y pacientes de manera eficiente</p>
+      </div>
+
+      <!-- Acciones rápidas - SOLO páginas que existen -->
+      <div class="quick-actions">
+        <a href="citas_asignadas.html" class="action-card">
+          <span class="action-icon">📅</span>
+          <h3>Citas Asignadas</h3>
+          <p>Revisa y gestiona todas tus citas programadas, pendientes y completadas</p>
+        </a>
+
+        <a href="lista_pacientes.html" class="action-card">
+          <span class="action-icon">👥</span>
+          <h3>Lista de Pacientes</h3>
+          <p>Consulta la información de todos tus pacientes y su historial</p>
+        </a>
+
+        <a href="perfil_medico.html" class="action-card">
+          <span class="action-icon">👤</span>
+          <h3>Mi Perfil</h3>
+          <p>Actualiza tu información profesional y datos de contacto</p>
+        </a>
+      </div>
+
+      <!-- Sección de cerrar sesión -->
+      <div class="logout-section">
+        <p style="color: white; margin-bottom: 15px;">¿Necesitas salir del sistema?</p>
+        <button class="logout-btn" onclick="cerrarSesion()">
+          🚪 Cerrar Sesión
+        </button>
+      </div>
+    </div>
+
+    <!-- JavaScript del navbar -->
+    <script src="js/navbar.js"></script>
+    
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+
+        // Cargar información del médico
+        cargarInfoMedico();
+        
+        // Cargar estadísticas
+        cargarEstadisticas();
+      });
+
+      function cargarInfoMedico() {
+        const medicoData = localStorage.getItem("medico");
+        
+        if (medicoData) {
+          try {
+            const medico = JSON.parse(medicoData);
+            const nombreCompleto = medico.nombre_medico || medico.nombre_completo || "Dr. Médico";
+            const especialidad = medico.especialidad || "Medicina General";
+            
+            // Actualizar nombre
+            document.getElementById("userName").textContent = nombreCompleto;
+            document.getElementById("userSpecialty").textContent = especialidad;
+            
+            // Crear avatar con iniciales
+            const iniciales = nombreCompleto.split(' ')
+              .map(n => n.charAt(0))
+              .join('')
+              .substring(0, 2)
+              .toUpperCase();
+            
+            document.getElementById("userAvatar").textContent = iniciales;
+            
+          } catch (error) {
+            console.error("Error al cargar datos del médico:", error);
+            document.getElementById("userName").textContent = "Dr. Usuario";
+          }
+        } else {
+          // Redireccionar si no hay datos de médico
+          window.location.href = "principal.html";
+        }
+      }
+
+      async function cargarEstadisticas() {
+        const medicoData = localStorage.getItem("medico_id");
+        
+        if (!medicoData) return;
+        
+        try {
+          const medico = JSON.parse(medicoData);
+          const medicoId = medico.id;
+
+          // Cargar citas del médico
+          const responseCitas = await fetch(`/api/citas-medico/${medicoId}`);
+          const resultCitas = await responseCitas.json();
+
+          if (resultCitas.success) {
+            const citas = resultCitas.data;
+            
+            // Calcular estadísticas
+            const totalCitas = citas.length;
+            const hoy = new Date().toDateString();
+            const citasHoy = citas.filter(cita => 
+              new Date(cita.fecha).toDateString() === hoy
+            ).length;
+            const citasPendientes = citas.filter(cita => 
+              (cita.estado || 'pendiente') === 'pendiente'
+            ).length;
+
+            // Cargar pacientes del médico
+            const responsePacientes = await fetch(`/api/pacientes-medico/${medicoId}`);
+            const resultPacientes = await responsePacientes.json();
+            const totalPacientes = resultPacientes.success ? resultPacientes.data.length : 0;
+
+            // Actualizar estadísticas en la interfaz
+            document.getElementById("totalCitas").textContent = totalCitas;
+            document.getElementById("citasHoy").textContent = citasHoy;
+            document.getElementById("totalPacientes").textContent = totalPacientes;
+            document.getElementById("citasPendientes").textContent = citasPendientes;
+          }
+        } catch (error) {
+          console.error("Error al cargar estadísticas:", error);
+          // Mantener valores por defecto (-) en caso de error
+        }
+      }
+
+      function cerrarSesion() {
+        if (confirm('¿Está seguro que desea cerrar sesión?')) {
+          localStorage.removeItem('medico');
+          localStorage.removeItem('paciente');
+          localStorage.removeItem('usuario');
+          window.location.href = "principal.html";
+        }
+      }
+
+      // Hacer función global
+      window.cerrarSesion = cerrarSesion;
+    </script>
+  </body>
+</html>
